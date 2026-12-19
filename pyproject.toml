@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "firetv-remote-mapper"
+version = "1.0.0"
+description = "Map every button of the Amazon Fire TV remote to keys, apps, commands and OS actions on Linux, Windows and macOS"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "hackyday" }]
+keywords = ["firetv", "remote", "bluetooth", "hid", "hidraw", "remap", "macro", "linux", "windows", "macos"]
+classifiers = [
+  "Environment :: Console",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Hardware",
+  "Topic :: Utilities",
+]
+dependencies = [
+  "evdev>=1.6.1; sys_platform == 'linux'",
+  "hid>=1.0.5; sys_platform == 'win32'",
+]
+
+[project.urls]
+Homepage = "https://github.com/hackyday/firetv-remote-mapper"
+Repository = "https://github.com/hackyday/firetv-remote-mapper"
+Issues = "https://github.com/hackyday/firetv-remote-mapper/issues"
+
+[project.scripts]
+firetv-remote-mapper = "remotemapper.app:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+remotemapper = ["web/*"]
