@@ -122,9 +122,19 @@ for the permissions each one needs. Contributions/issue reports welcome.
 
 ### Prebuilt binaries
 
-Every push builds standalone executables for Linux, Windows and macOS in GitHub Actions.
+GitHub Actions builds a native package on each operating system:
+
+| Platform | File | Format |
+|---|---|---|
+| Linux | `FireTVRemoteMapper-linux-x86_64` | single executable (ELF) |
+| Windows | `FireTVRemoteMapper-windows-x86_64.exe` | windowed executable (PE), hidapi included |
+| macOS | `FireTVRemoteMapper-macos-arm64.zip` | contains `FireTVRemoteMapper.app` |
+
 Download the latest artifacts from the [Actions](https://github.com/hackyday/firetv-remote-mapper/actions)
 tab, or grab a tagged build from [Releases](https://github.com/hackyday/firetv-remote-mapper/releases).
+The macOS build is produced on a macOS runner (PyInstaller cannot cross-build `.app` bundles);
+the archive is unsigned, so on first launch use right-click → Open or
+`xattr -dr com.apple.quarantine FireTVRemoteMapper.app`.
 
 ### From source
 
@@ -184,8 +194,10 @@ device named `FireTV Remote Mapper`.
 
 ### Windows
 
-- Install the dependency: it is in `requirements.txt` (`pip install hid`). The `hid` package wraps
-  hidapi and ships the native DLL.
+- Install the Python dependencies from `requirements.txt`. The `hid` package is a ctypes wrapper;
+  the official hidapi `hidapi.dll` is vendored in `src/remotemapper/vendor/hidapi/x64/` and loaded
+  automatically at import time, so nothing else needs to be installed or put on `PATH`. The frozen
+  `.exe` embeds the DLL as well.
 - Pair the remote in **Settings → Bluetooth & devices**.
 - Run the app as a normal user. When Capture is on, the app installs a low-level keyboard hook to
   swallow the remote's key events (arrows, Enter, Back/Home/Search, volume and media keys) while
@@ -315,10 +327,31 @@ firetv-remote-mapper/
 # run all tests (no hardware or display needed)
 python -m unittest discover -s tests -v
 
-# build a standalone binary for the current OS
+# build a standalone package for the current OS
 pip install pyinstaller
-python scripts/build.py      # output: dist/FireTVRemoteMapper[.exe]
+python scripts/build.py
+# Linux:   dist/FireTVRemoteMapper-linux-<arch>
+# Windows: dist/FireTVRemoteMapper-windows-<arch>.exe
+# macOS:   dist/FireTVRemoteMapper-macos-<arch>.zip  (contains the .app bundle)
 ```
+
+Build on the target operating system: PyInstaller does not cross-compile, and `.app` bundles are
+assembled by the macOS toolchain.
+
+### macOS `.app` from a non-macOS host (experimental)
+
+When no Mac is available, the bundle can be cross-assembled from python-build-standalone plus the
+universal2 PySide6 wheels:
+
+```bash
+python scripts/build_macos_bundle.py --arch arm64      # or --arch x86_64
+# -> dist/FireTVRemoteMapper-macos-arm64.zip
+```
+
+This produces the same bundle layout as `scripts/build.py` on macOS, but unsigned; it has to be
+built with network access (it downloads the Python runtime and wheels) and has not been run through
+Apple's Gatekeeper. For distribution, prefer the CI build on a macOS runner or build locally with
+`scripts/build.py` and sign with your Developer ID.
 
 CI (`.github/workflows/build.yml`) runs the unit tests on Ubuntu, then builds one-file executables on
 Ubuntu, Windows and macOS, uploads them as artifacts, and — for `v*` tags — attaches them to a GitHub

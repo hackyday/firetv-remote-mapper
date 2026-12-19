@@ -26,6 +26,7 @@ def main(argv=None) -> int:
     args = _build_parser().parse_args(argv)
 
     app = QApplication(sys.argv if argv is None else [sys.argv[0], *argv])
+    app.setStyle("Fusion")
     app.setApplicationName("Fire TV Remote Mapper")
     app.setApplicationDisplayName("Fire TV Remote Mapper")
     app.setOrganizationName("hackyday")

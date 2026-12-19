@@ -22,7 +22,7 @@ classifiers = [
   "Topic :: Utilities",
 ]
 dependencies = [
-  "PySide6>=6.6",
+  "PySide6-Essentials>=6.8,<6.9",
   "evdev>=1.6.1; sys_platform == 'linux'",
   "hid>=1.0.5; sys_platform == 'win32'",
 ]
@@ -40,3 +40,6 @@ package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+remotemapper = ["vendor/hidapi/x64/*.dll", "vendor/hidapi/*.txt", "vendor/hidapi/*.h"]

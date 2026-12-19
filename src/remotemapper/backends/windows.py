@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import sys
 import threading
 import time
@@ -11,9 +12,22 @@ from .. import keycodes
 from ..buttons import DEVICE_PRODUCT_ID, DEVICE_VENDOR_ID, ReportParser
 from .base import Backend
 
+# hidapi's Python bindings look for hidapi.dll on the DLL search path. The
+# official hidapi DLL is vendored so a plain "pip install hid" works and the
+# frozen build is self-contained.
+if sys.platform == "win32":
+    _HIDAPI_DIR = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor", "hidapi", "x64"
+    )
+    if os.path.isdir(_HIDAPI_DIR):
+        try:
+            os.add_dll_directory(_HIDAPI_DIR)
+        except (AttributeError, OSError):
+            pass
+
 try:
     import hid  # type: ignore
-except ImportError:  # pragma: no cover
+except (ImportError, OSError):  # pragma: no cover
     hid = None
 
 # Virtual keys the remote can generate that the hook should swallow.
