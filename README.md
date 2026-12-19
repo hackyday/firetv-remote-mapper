@@ -132,8 +132,9 @@ GitHub Actions builds a native package on each operating system:
 
 Download the latest artifacts from the [Actions](https://github.com/hackyday/firetv-remote-mapper/actions)
 tab, or grab a tagged build from [Releases](https://github.com/hackyday/firetv-remote-mapper/releases).
+The Linux build is produced on Ubuntu 22.04 (glibc 2.35) so it runs on older distributions too.
 The macOS build is produced on a macOS runner (PyInstaller cannot cross-build `.app` bundles);
-the archive is unsigned, so on first launch use right-click → Open or
+it is ad-hoc signed, not notarized, so on first launch use right-click → Open or
 `xattr -dr com.apple.quarantine FireTVRemoteMapper.app`.
 
 ### From source

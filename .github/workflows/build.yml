@@ -31,7 +31,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Build on the oldest supported Ubuntu so the binary runs on
+          # distributions with an older glibc (22.04 ships glibc 2.35).
+          - os: ubuntu-22.04
             artifact: linux-x86_64
           - os: windows-latest
             artifact: windows-x86_64

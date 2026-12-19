@@ -8,6 +8,7 @@ Produces, in dist/:
 """
 import os
 import platform
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,29 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "FireTVRemoteMapper"
+
+
+def app_version() -> str:
+    namespace = {}
+    with open(os.path.join(ROOT, "src", "remotemapper", "__init__.py"), "r", encoding="utf-8") as handle:
+        exec(handle.read(), namespace)  # noqa: S102 - local, trusted package file
+    return namespace.get("__version__", "0.0.0")
+
+
+def patch_macos_info(app_path: str) -> None:
+    """Set version/display name in Info.plist and refresh the ad-hoc signature."""
+    plist_path = os.path.join(app_path, "Contents", "Info.plist")
+    with open(plist_path, "rb") as handle:
+        info = plistlib.load(handle)
+    version = app_version()
+    info["CFBundleShortVersionString"] = version
+    info["CFBundleVersion"] = version
+    info["CFBundleDisplayName"] = "Fire TV Remote Mapper"
+    info["LSApplicationCategoryType"] = "public.app-category.utilities"
+    with open(plist_path, "wb") as handle:
+        plistlib.dump(info, handle)
+    if shutil.which("codesign"):
+        subprocess.call(["codesign", "--force", "--deep", "--sign", "-", app_path])
 
 
 def arch() -> str:
@@ -91,6 +115,7 @@ def main() -> int:
         if not os.path.isdir(source):
             print(f"expected app bundle not found: {source}", file=sys.stderr)
             return 1
+        patch_macos_info(source)
         zip_directory(source, target)
         print(f"created {target}")
         return 0
