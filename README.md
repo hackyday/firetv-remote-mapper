@@ -9,11 +9,12 @@ Map every button to a keyboard shortcut, an application, a URL, a shell command,
 a system action, or a multi-step macro — with **separate mappings for Linux, Windows and macOS** stored
 in one config file.
 
-![Fire TV Remote Mapper UI](docs/screenshot.png)
+![Fire TV Remote Mapper](docs/screenshot.png)
 
-The app starts a local-only web server (127.0.0.1) and opens the UI in your browser.
-The UI shows a clickable picture of the remote, a per-button action editor, per-OS override tabs,
-a live resolved-action preview, and a real-time activity log. Everything is saved automatically.
+Fire TV Remote Mapper is a **native desktop application** built with Qt (PySide6). No browser, no
+Electron, no background web server — just a real window with a clickable picture of the remote, a
+per-button action editor, per-OS override tabs, a live resolved-action preview, and a real-time
+activity log. Everything is saved automatically.
 
 ---
 
@@ -59,6 +60,7 @@ why they can be mapped like any other button.
 
 ## Features
 
+- **Native Qt window** — painted clickable remote, action editor, preview and log. No browser or Electron.
 - **All 21 buttons remappable** — including the four hardware app buttons.
 - **10 action types**:
   - Do nothing / Native passthrough
@@ -76,9 +78,10 @@ why they can be mapped like any other button.
   reacts (no accidental volume changes, no Power/suspend, no typing). Turn it off or quit the app to
   return the remote to normal.
 - **Presets** — *Native buttons + app launchers* (default) and *Media center*.
-- **Live UI** — pressed-button highlighting, event log, action results, save-on-change.
+- **Live feedback** — pressed-button highlighting on the painted remote and an activity log with
+  action results.
 - **Import / Export** — JSON config, easy to share or version.
-- **Local only** — server binds `127.0.0.1`; no telemetry, no network calls.
+- **Offline and local** — no telemetry, no network calls.
 
 ### System actions (resolved per OS)
 
@@ -102,13 +105,13 @@ why they can be mapped like any other button.
 
 ## Platform support
 
-| Platform | Input backend | Suppression | Output |
-|---|---|---|---|
-| **Linux** (tested) | `evdev` for keyboard/consumer keys + `hidraw` for app buttons | `EVIOCGRAB` on the remote's input devices | `uinput` virtual keyboard + OS commands |
-| **Windows** | Raw HID reports via `hid` (hidapi) | Low-level keyboard hook (`WH_KEYBOARD_LL`) while Capture is on | `SendInput` + OS commands |
-| **macOS** | IOKit HID Manager (ctypes) | `kIOHIDOptionsTypeSeizeDevice` on the remote collections | Quartz `CGEvent` + AppleScript + OS commands |
+| Platform | GUI | Input backend | Suppression | Output |
+|---|---|---|---|---|
+| **Linux** (tested) | Qt 6 native window | `evdev` for keyboard/consumer keys + `hidraw` for app buttons | `EVIOCGRAB` on the remote's input devices | `uinput` virtual keyboard + OS commands |
+| **Windows** | Qt 6 native window | Raw HID reports via `hid` (hidapi) | Low-level keyboard hook (`WH_KEYBOARD_LL`) while Capture is on | `SendInput` + OS commands |
+| **macOS** | Qt 6 native window | IOKit HID Manager (ctypes) | `kIOHIDOptionsTypeSeizeDevice` on the remote collections | Quartz `CGEvent` + AppleScript + OS commands |
 
-Linux is the reference implementation and is fully verified on KDE Plasma Wayland.
+Linux is the reference implementation and is fully verified on KDE Plasma.
 The Windows and macOS backends are implemented with native APIs and build in CI, but are marked
 **experimental** until they get wider real-hardware testing — see [Platform setup](#platform-setup)
 for the permissions each one needs. Contributions/issue reports welcome.
@@ -125,7 +128,7 @@ tab, or grab a tagged build from [Releases](https://github.com/hackyday/firetv-r
 
 ### From source
 
-Requires **Python 3.10+**.
+Requires **Python 3.10+** with a graphical desktop session.
 
 ```bash
 git clone https://github.com/hackyday/firetv-remote-mapper.git
@@ -138,16 +141,19 @@ pip install -r requirements.txt
 python run.py
 ```
 
-The UI opens at **http://127.0.0.1:8790** (a free port is chosen automatically if 8790 is busy).
+A native window opens. CLI options:
 
 ```text
-python run.py [--port 8790] [--host 127.0.0.1] [--config PATH] [--no-browser]
+python run.py [--config PATH] [--version]
 ```
 
 1. Pair and connect the remote over Bluetooth.
 2. Start the app — the header should show **remote connected**.
 3. Click a button on the remote picture and pick what it should do.
 4. Press the physical button: the mapping runs and appears in Live activity.
+
+On Linux, Qt needs the usual desktop runtime libraries (already present on KDE/GNOME/XFCE systems:
+`libEGL`, `libxkbcommon`, `libxcb-cursor0`, Wayland or XCB platform plugins).
 
 ---
 
@@ -261,7 +267,7 @@ Join modifiers and one key with `+`:
 - Media keys: `volume_up`, `volume_down`, `mute`, `play_pause`, `next_track`, `prev_track`, `stop`,
   `brightness_up`, `brightness_down`, `browser_search`, `back`, `kpenter`
 
-### Macro step syntax (UI textarea)
+### Macro step syntax (editor textarea)
 
 ```text
 # one step per line
@@ -283,8 +289,8 @@ clipboard copied text
 firetv-remote-mapper/
 ├── run.py                     # source entry point
 ├── src/remotemapper/
-│   ├── app.py                 # CLI, server boot, browser launch
-│   ├── server.py              # HTTP API + SSE + action worker
+│   ├── app.py                 # CLI + QApplication bootstrap
+│   ├── controller.py          # config, backend, action dispatch (UI-free)
 │   ├── buttons.py             # button list, HID usage tables, report parser
 │   ├── keycodes.py            # shortcut parsing + per-OS keycode tables
 │   ├── config.py              # schema, normalization, presets, persistence
@@ -295,8 +301,10 @@ firetv-remote-mapper/
 │   │   ├── windows.py         # hidapi + LL keyboard hook + SendInput
 │   │   ├── macos.py           # IOKit HID manager + Quartz
 │   │   └── macos_platform.py  # ctypes bindings
-│   └── web/                   # index.html, style.css, app.js
-├── tests/                     # 46 unit tests (stdlib unittest)
+│   └── ui/
+│       ├── main_window.py     # native Qt main window
+│       └── remote_widget.py   # painted clickable remote
+├── tests/                     # 50 unit tests (stdlib unittest)
 ├── scripts/build.py           # PyInstaller one-file build
 └── .github/workflows/build.yml
 ```
@@ -304,7 +312,7 @@ firetv-remote-mapper/
 ## Development
 
 ```bash
-# run all tests (no hardware needed)
+# run all tests (no hardware or display needed)
 python -m unittest discover -s tests -v
 
 # build a standalone binary for the current OS

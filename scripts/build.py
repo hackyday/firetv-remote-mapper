@@ -8,8 +8,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def main() -> int:
-    web_dir = os.path.join(ROOT, "src", "remotemapper", "web")
-    add_data = f"{web_dir}{os.pathsep}remotemapper/web"
     cmd = [
         sys.executable,
         "-m",
@@ -17,12 +15,11 @@ def main() -> int:
         "--noconfirm",
         "--clean",
         "--onefile",
+        "--windowed",
         "--name",
         "FireTVRemoteMapper",
         "--paths",
         os.path.join(ROOT, "src"),
-        "--add-data",
-        add_data,
         "--collect-submodules",
         "remotemapper",
         "--hidden-import",

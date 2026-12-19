@@ -30,6 +30,31 @@ BUTTON_IDS = [b["id"] for b in BUTTONS]
 BUTTON_BY_ID = {b["id"]: b for b in BUTTONS}
 APP_BUTTONS = {"prime", "netflix", "disney", "amazonmusic"}
 
+# Human-readable hardware identity, shown in the UI.
+KEY_INFO = {
+    "power": "KEY_POWER (116) · HID 0x07/0x66 · report 0x01",
+    "voice": "KEY_SEARCH (217) · HID 0x0C/0x221 · report 0x02",
+    "up": "KEY_UP (103) · HID 0x07/0x52 · report 0x01",
+    "down": "KEY_DOWN (108) · HID 0x07/0x51 · report 0x01",
+    "left": "KEY_LEFT (105) · HID 0x07/0x50 · report 0x01",
+    "right": "KEY_RIGHT (106) · HID 0x07/0x4F · report 0x01",
+    "select": "KEY_KPENTER (96) · HID 0x07/0x58 · report 0x01",
+    "back": "KEY_BACK (158) · HID 0x07/0xF1 · report 0x01",
+    "home": "KEY_HOMEPAGE (172) · HID 0x0C/0x223 · report 0x02",
+    "menu": "KEY_MENU (139) · HID 0x0C/0x040 · report 0x02",
+    "rewind": "KEY_REWIND (168) · HID 0x0C/0x0B4 · report 0x02",
+    "playpause": "KEY_PLAYPAUSE (164) · HID 0x0C/0x0CD · report 0x02",
+    "fastforward": "KEY_FASTFORWARD (208) · HID 0x0C/0x0B3 · report 0x02",
+    "mute": "KEY_MUTE (113) · HID 0x0C/0x0E2 · report 0x02",
+    "volup": "KEY_VOLUMEUP (115) · HID 0x0C/0x0E9 · report 0x02",
+    "voldown": "KEY_VOLUMEDOWN (114) · HID 0x0C/0x0EA · report 0x02",
+    "guide": "KEY_PROGRAM (362) · HID 0x0C/0x08D · report 0x02",
+    "prime": "vendor report 0xEF / 0xA1 (no evdev key)",
+    "netflix": "vendor report 0xEF / 0xA2 (no evdev key)",
+    "disney": "vendor report 0xEF / 0xA3 (no evdev key)",
+    "amazonmusic": "vendor report 0xEF / 0xA4 (no evdev key)",
+}
+
 # Device identity reported by the Fire TV Alexa Voice Remote (1st gen, 2021).
 DEVICE_VENDOR_ID = 0x0171
 DEVICE_PRODUCT_ID = 0x0421
